@@ -24,3 +24,19 @@ Applied to Neon main `br-shy-thunder-a5eqvnso` the same day; releases `canonical
 `canonical-v5-tags`, `canonical-v6-x` recorded in `meta.schema_release`.
 
 Run: `python3 migrations/replay/replay_v4_v6.py "$DSN" replay.log`
+
+## canonical-v7-signals-writes (after v6)
+
+Plain numeric order, no reordering: `133, 134`. Both are idempotent (`create … if not exists`,
+`create or replace view`).
+
+| File | Applied to main | Rehearsal | Notes |
+|---|---|---|---|
+| 133_signals_app_writes.sql | 2026-12-01 | `br-wandering-mud-a5ve89rl` | queues, templates, dropdowns, legacy id allocator |
+| 134_youtube_queue_view.sql | 2026-12-01 | `br-aged-haze-a5i5qfsx` | `compat.yt_ingestion_requests`; `gh_repos.source`; `gh_repo_metrics` open_prs/contributors, newest-of-day |
+
+134 changes two existing compat views (`gh_repos`, `gh_repo_metrics`) by appending columns, so every
+dependent view (`v_gh_repos_ranked`, `v_gh_daily`, …) stays valid. On a branch with GitHub data
+(`br-broad-dew-a51susip`) all 558 metric rows and 279 repos read back identical (md5) before and
+after. Both files are recorded in `meta.migration_execution`, release `canonical-v7-signals-writes`
+in `meta.schema_release`.
